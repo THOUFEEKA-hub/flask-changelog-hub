@@ -1,7 +1,9 @@
 import os
 import re
 import time
-from flask import Flask, jsonify, render_template, request
+import io
+import csv
+from flask import Flask, jsonify, render_template, request, Response
 
 app = Flask(__name__)
 
@@ -12,15 +14,17 @@ RELEASE_NOTES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 're
 os.makedirs(RELEASE_NOTES_DIR, exist_ok=True)
 
 def get_release_metadata(filename):
-    """Extract metadata (version, date) from file content or filename."""
+    """Extract metadata (version, date) and content from file content or filename."""
     filepath = os.path.join(RELEASE_NOTES_DIR, filename)
     version = filename.replace('.md', '')
     date = 'Unknown Date'
+    content = ''
     
-    # Try to extract version and date from the first line of the file
-    # Expecting format: # Version X.Y.Z (Month Day, Year)
+    # Try to extract version, date, and content from the file
     try:
         with open(filepath, 'r', encoding='utf-8') as f:
+            content = f.read()
+            f.seek(0)
             first_line = f.readline().strip()
             # Match patterns like "# Version 1.2.0 (June 16, 2026)" or "# v1.0.0 - 2026-06-16"
             match = re.search(r'#\s*(?:Version|v)?\s*([0-9a-zA-Z\.\-]+)\s*(?:\((.*?)\)|-\s*(.*))', first_line, re.IGNORECASE)
@@ -37,7 +41,8 @@ def get_release_metadata(filename):
     return {
         'version': version,
         'date': date,
-        'filename': filename
+        'filename': filename,
+        'content': content
     }
 
 @app.route('/')
@@ -138,6 +143,35 @@ def create_release():
             'version': version,
             'date': date
         })
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/export/csv', methods=['GET'])
+def export_csv():
+    try:
+        files = [f for f in os.listdir(RELEASE_NOTES_DIR) if f.endswith('.md')]
+        # Sort files: we want newer versions first.
+        def sort_key(filename):
+            version_str = filename.replace('.md', '')
+            parts = re.findall(r'\d+', version_str)
+            return [int(p) for p in parts] if parts else [0]
+            
+        files.sort(key=sort_key, reverse=True)
+        
+        # Create CSV in memory
+        output = io.StringIO()
+        writer = csv.writer(output)
+        # Write headers
+        writer.writerow(['Version', 'Release Date', 'Markdown Content'])
+        
+        for f in files:
+            meta = get_release_metadata(f)
+            writer.writerow([meta['version'], meta['date'], meta['content']])
+            
+        # Return CSV response
+        response = Response(output.getvalue(), mimetype='text/csv')
+        response.headers['Content-Disposition'] = 'attachment; filename=changelog_export.csv'
+        return response
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
 

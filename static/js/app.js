@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // DOM Elements
     const btnRefresh = document.getElementById('btn-refresh');
+    const btnExportCsv = document.getElementById('btn-export-csv');
     const spinnerSvg = document.getElementById('spinner-svg');
     const btnAddRelease = document.getElementById('btn-add-release');
     const searchInput = document.getElementById('search-input');
@@ -180,7 +181,28 @@ document.addEventListener('DOMContentLoaded', () => {
                     ${latestBadgeHtml}
                 </div>
                 <div class="release-item-date">${release.date}</div>
+                <button class="card-copy-btn" title="Copy Raw Markdown" data-version="${release.version}">
+                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                </button>
             `;
+
+            // Card-level copy to clipboard button handler
+            const copyBtn = item.querySelector('.card-copy-btn');
+            copyBtn.addEventListener('click', (e) => {
+                e.stopPropagation(); // Avoid choosing/opening the card
+                const markdown = release.content || '';
+                navigator.clipboard.writeText(markdown)
+                    .then(() => {
+                        showToast(`Version ${release.version} markdown copied!`, 'success');
+                    })
+                    .catch(err => {
+                        console.error('Card copy error:', err);
+                        showToast('Failed to copy markdown.', 'error');
+                    });
+            });
 
             item.addEventListener('click', () => {
                 if (activeVersion !== release.version) {
@@ -234,6 +256,11 @@ document.addEventListener('DOMContentLoaded', () => {
     btnRefresh.addEventListener('click', () => {
         fetchReleases(false);
         showToast('Refreshing release notes database...', 'info');
+    });
+
+    btnExportCsv.addEventListener('click', () => {
+        window.location.href = '/api/export/csv';
+        showToast('Exporting changelog data to CSV...', 'success');
     });
 
     // Copy Raw Markdown

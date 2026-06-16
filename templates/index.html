@@ -31,7 +31,7 @@
                 </div>
             </div>
 
-            <!-- Toolbar with Refresh & Add Release Buttons -->
+            <!-- Toolbar with Refresh, Export & Add Release Buttons -->
             <div class="toolbar">
                 <button id="btn-refresh" class="btn btn-secondary btn-icon" title="Refresh Release List">
                     <svg id="spinner-svg" class="icon" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -44,9 +44,15 @@
                         <line x1="6.34" y1="17.66" x2="9.17" y2="14.83"></line>
                         <line x1="14.83" y1="9.17" x2="17.66" y2="6.34"></line>
                     </svg>
-                    <span class="btn-text">Refresh</span>
                 </button>
-                <button id="btn-add-release" class="btn btn-primary" title="Create New Release Notes">
+                <button id="btn-export-csv" class="btn btn-secondary btn-icon" title="Export All Release Notes to CSV">
+                    <svg class="icon" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                </button>
+                <button id="btn-add-release" class="btn btn-primary btn-expand" title="Create New Release Notes">
                     <svg class="icon" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="12" y1="5" x2="12" y2="19"></line>
                         <line x1="5" y1="12" x2="19" y2="12"></line>
