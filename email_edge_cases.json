@@ -1,0 +1,42 @@
+[
+  {
+    "email": "test+subaddressing@domain.co.uk",
+    "description": "Standard subaddressing (plus notation) used for routing or filtering emails.",
+    "is_rfc_valid": true
+  },
+  {
+    "email": "\"escaped\\\"quote\"@example.com",
+    "description": "Quoted and escaped special characters in the local part.",
+    "is_rfc_valid": true
+  },
+  {
+    "email": "user@[192.168.1.1]",
+    "description": "IP Address literal domain inside square brackets.",
+    "is_rfc_valid": true
+  },
+  {
+    "email": "a@b.c",
+    "description": "Minimal possible email length with single-character local part, domain, and TLD.",
+    "is_rfc_valid": true
+  },
+  {
+    "email": "测试@domain.com",
+    "description": "Unicode/international UTF-8 characters in the local part.",
+    "is_rfc_valid": true
+  },
+  {
+    "email": "user@sub-domain.thisisalongtld",
+    "description": "Extremely long Top-Level Domain (TLD) and hyphenated subdomains.",
+    "is_rfc_valid": true
+  },
+  {
+    "email": "first.last..name@example.com",
+    "description": "Consecutive periods in the local part (invalid according to RFC 5322).",
+    "is_rfc_valid": false
+  },
+  {
+    "email": "user@domain.123",
+    "description": "Numeric Top-Level Domain (TLD) (invalid per standard DNS registration rules).",
+    "is_rfc_valid": false
+  }
+]
