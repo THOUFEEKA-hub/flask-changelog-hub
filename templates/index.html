@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Changelog & Release Notes | Antigravity Hub</title>
+    <meta name="description" content="View and manage software release notes, version changelogs, and core features.">
+    <!-- Premium Google Fonts: Outfit for headings, Inter for body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Marked Markdown Parser CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <div class="brand-logo">
+                        <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="logo-svg">
+                            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                            <polyline points="2 17 12 22 22 17"></polyline>
+                            <polyline points="2 12 12 17 22 12"></polyline>
+                        </svg>
+                    </div>
+                    <span class="brand-name">Changelog Hub</span>
+                </div>
+            </div>
+
+            <!-- Toolbar with Refresh & Add Release Buttons -->
+            <div class="toolbar">
+                <button id="btn-refresh" class="btn btn-secondary btn-icon" title="Refresh Release List">
+                    <svg id="spinner-svg" class="icon" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="2" x2="12" y2="6"></line>
+                        <line x1="12" y1="18" x2="12" y2="22"></line>
+                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                        <line x1="2" y1="12" x2="6" y2="12"></line>
+                        <line x1="18" y1="12" x2="22" y2="12"></line>
+                        <line x1="6.34" y1="17.66" x2="9.17" y2="14.83"></line>
+                        <line x1="14.83" y1="9.17" x2="17.66" y2="6.34"></line>
+                    </svg>
+                    <span class="btn-text">Refresh</span>
+                </button>
+                <button id="btn-add-release" class="btn btn-primary" title="Create New Release Notes">
+                    <svg class="icon" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>New Release</span>
+                </button>
+            </div>
+
+            <!-- Search Field -->
+            <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="search-input" placeholder="Search versions..." autocomplete="off">
+            </div>
+
+            <!-- Version List -->
+            <nav class="version-nav">
+                <div class="version-nav-title">RELEASES</div>
+                <div id="releases-list" class="releases-list">
+                    <!-- Dynamic release list items go here -->
+                    <div class="skeleton-list">
+                        <div class="skeleton-item"></div>
+                        <div class="skeleton-item"></div>
+                        <div class="skeleton-item"></div>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Display Content Area -->
+        <main class="content-area">
+            <!-- Loading Indicator Overlay for content -->
+            <div id="content-loader" class="content-loader hidden">
+                <div class="loader-spinner"></div>
+                <p>Retrieving release details...</p>
+            </div>
+
+            <!-- Welcome / Empty State View -->
+            <div id="empty-state" class="empty-state hidden">
+                <div class="empty-state-icon">
+                    <svg viewBox="0 0 24 24" width="64" height="64" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                </div>
+                <h3>No Release Selected</h3>
+                <p>Select a version from the sidebar or click "Refresh" to fetch the latest changelogs.</p>
+            </div>
+
+            <!-- Release Notes Content Template -->
+            <article id="release-notes-view" class="release-container">
+                <header class="release-header">
+                    <div class="release-header-info">
+                        <div class="badge-wrapper">
+                            <span id="release-version" class="version-badge">v0.0.0</span>
+                            <span class="status-badge">Latest</span>
+                        </div>
+                        <h1 id="release-title" class="release-title-heading">Version v0.0.0</h1>
+                        <div class="release-meta">
+                            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            <span id="release-date">January 1, 2026</span>
+                        </div>
+                    </div>
+                    <div class="release-header-actions">
+                        <button id="btn-copy-raw" class="btn btn-secondary btn-icon" title="Copy Raw Markdown">
+                            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            <span>Copy MD</span>
+                        </button>
+                    </div>
+                </header>
+
+                <div id="release-content" class="markdown-body">
+                    <!-- Compiled HTML from Markdown will be inserted here -->
+                </div>
+            </article>
+        </main>
+    </div>
+
+    <!-- Modal Form: Add/Edit Release -->
+    <div id="modal-release" class="modal-overlay hidden">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3>Create Release Notes</h3>
+                <button id="btn-modal-close" class="modal-close-btn">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            
+            <form id="form-release" class="modal-form">
+                <div class="form-row-grid">
+                    <div class="form-group">
+                        <label for="input-version">Version Tag <span class="required">*</span></label>
+                        <input type="text" id="input-version" placeholder="e.g., v1.3.0" required autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-date">Release Date</label>
+                        <input type="text" id="input-date" placeholder="e.g., June 16, 2026 (Leave empty for today)" autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="editor-pane-container">
+                    <div class="editor-tabs">
+                        <button type="button" class="editor-tab active" data-tab="write">Write</button>
+                        <button type="button" class="editor-tab" data-tab="preview">Preview</button>
+                    </div>
+                    
+                    <div class="editor-content-box">
+                        <!-- Write Mode -->
+                        <div id="editor-write-tab" class="editor-tab-content active">
+                            <label for="input-content" class="sr-only">Release Content</label>
+                            <textarea id="input-content" placeholder="Write release notes in Markdown...
+
+## 🚀 Features
+* Added cool new feature details.
+
+## 🐛 Bug Fixes
+* Solved layout crash on mobile dashboard." required></textarea>
+                        </div>
+                        
+                        <!-- Preview Mode -->
+                        <div id="editor-preview-tab" class="editor-tab-content">
+                            <div id="editor-preview-body" class="markdown-body">
+                                <p class="placeholder-text">Nothing to preview yet. Write some markdown first!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="btn-modal-cancel" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" id="btn-modal-submit" class="btn btn-primary">
+                        <span>Save Release</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Engine -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- App Logic Script -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
