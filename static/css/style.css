@@ -630,12 +630,47 @@ body {
 }
 
 .markdown-body pre {
+    position: relative;
     background: rgba(0, 0, 0, 0.3);
     border: 1px solid var(--border-light);
     padding: 16px;
     border-radius: var(--radius-md);
     overflow-x: auto;
     margin-bottom: 20px;
+}
+
+.code-copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(16, 20, 32, 0.85);
+    border: 1px solid var(--border-light);
+    color: var(--text-muted);
+    border-radius: var(--radius-sm);
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: var(--transition-smooth);
+    z-index: 10;
+}
+
+.markdown-body pre:hover .code-copy-btn {
+    opacity: 1;
+}
+
+.code-copy-btn:hover {
+    color: white;
+    background: var(--primary);
+    border-color: var(--primary-hover);
+    box-shadow: 0 0 10px var(--primary-glow);
+}
+
+.code-copy-btn:active {
+    transform: scale(0.9);
 }
 
 .markdown-body pre code {

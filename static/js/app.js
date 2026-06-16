@@ -131,6 +131,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         releaseContent.textContent = data.content;
                     }
                     
+                    // Inject code copy buttons to code blocks
+                    addCodeCopyButtons(releaseContent);
+                    
                     // Store raw markdown content on the copy button
                     btnCopyRaw.dataset.markdown = data.content;
 
@@ -232,6 +235,58 @@ document.addEventListener('DOMContentLoaded', () => {
         emptyState.classList.remove('hidden');
     }
 
+    // Helper to dynamically inject code copy buttons inside pre/code blocks
+    function addCodeCopyButtons(container) {
+        const preBlocks = container.querySelectorAll('pre');
+        preBlocks.forEach(pre => {
+            if (pre.querySelector('.code-copy-btn')) return;
+            
+            const codeBlock = pre.querySelector('code');
+            if (!codeBlock) return;
+            
+            const copyBtn = document.createElement('button');
+            copyBtn.className = 'code-copy-btn';
+            copyBtn.title = 'Copy code block';
+            copyBtn.innerHTML = `
+                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+            `;
+            
+            copyBtn.addEventListener('click', () => {
+                const codeText = codeBlock.textContent;
+                navigator.clipboard.writeText(codeText)
+                    .then(() => {
+                        // Change icon to green checkmark momentarily
+                        copyBtn.innerHTML = `
+                            <svg viewBox="0 0 24 24" width="14" height="14" stroke="var(--success)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        `;
+                        copyBtn.title = 'Copied!';
+                        showToast('Code block copied to clipboard!', 'success');
+                        
+                        setTimeout(() => {
+                            copyBtn.innerHTML = `
+                                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                            `;
+                            copyBtn.title = 'Copy code block';
+                        }, 1500);
+                    })
+                    .catch(err => {
+                        console.error('Failed to copy code block:', err);
+                        showToast('Failed to copy code.', 'error');
+                    });
+            });
+            
+            pre.appendChild(copyBtn);
+        });
+    }
+
     // Filter/Search Release List
     function filterReleases(query) {
         const cleanedQuery = query.toLowerCase().trim();
@@ -321,6 +376,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (markdownVal) {
                 if (typeof marked !== 'undefined') {
                     previewBody.innerHTML = marked.parse(markdownVal);
+                    addCodeCopyButtons(previewBody);
                 } else {
                     previewBody.textContent = markdownVal;
                 }

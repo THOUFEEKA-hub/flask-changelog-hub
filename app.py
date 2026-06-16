@@ -162,15 +162,52 @@ def export_csv():
         output = io.StringIO()
         writer = csv.writer(output)
         # Write headers
-        writer.writerow(['Version', 'Release Date', 'Markdown Content'])
+        writer.writerow(['Version', 'Release Date', 'Category', 'Change Item / Description'])
         
         for f in files:
             meta = get_release_metadata(f)
-            writer.writerow([meta['version'], meta['date'], meta['content']])
+            content = meta['content']
             
+            # Markdown Bullet Point Parser
+            lines = content.split('\n')
+            current_category = "General"
+            bullet_count = 0
+            
+            for line in lines:
+                line_stripped = line.strip()
+                if not line_stripped:
+                    continue
+                
+                # Check for headers: ## or ###
+                header_match = re.match(r'^#{2,3}\s*(.*)', line_stripped)
+                if header_match:
+                    raw_cat = header_match.group(1).strip()
+                    # Strip emojis and special characters from category name
+                    cleaned_cat = re.sub(r'[^\w\s\&\/\-\.\(\)]', '', raw_cat).strip()
+                    if cleaned_cat:
+                        current_category = cleaned_cat
+                    continue
+                
+                # Check for bullet points
+                bullet_match = re.match(r'^[\*\-\+]\s+(.*)', line_stripped)
+                if bullet_match:
+                    item_text = bullet_match.group(1).strip()
+                    # Clean markdown bold markup e.g. **Title**: value -> Title: value
+                    cleaned_item = re.sub(r'\*\*([^*]+)\*\*:', r'\1:', item_text)
+                    cleaned_item = cleaned_item.replace('**', '')
+                    writer.writerow([meta['version'], meta['date'], current_category, cleaned_item])
+                    bullet_count += 1
+            
+            # Fallback if no bullet points were parsed
+            if bullet_count == 0:
+                # Write the whole content minus the title line
+                clean_lines = [l.strip() for l in lines if l.strip() and not l.strip().startswith('#')]
+                full_desc = " ".join(clean_lines)
+                writer.writerow([meta['version'], meta['date'], "General Release Notes", full_desc])
+                
         # Return CSV response
         response = Response(output.getvalue(), mimetype='text/csv')
-        response.headers['Content-Disposition'] = 'attachment; filename=changelog_export.csv'
+        response.headers['Content-Disposition'] = 'attachment; filename=consolidated_changelog.csv'
         return response
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
