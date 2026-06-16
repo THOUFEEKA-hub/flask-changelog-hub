@@ -1,0 +1,39 @@
+# Changelog Hub Configuration File
+# Save this file in the application root directory
+
+server:
+  host: "127.0.0.1"
+  port: 5000
+  debug: true
+  threads: 4
+
+storage:
+  # Path to store markdown release files (relative to app.py or absolute)
+  release_notes_dir: "release_notes"
+  allowed_extensions:
+    - "md"
+    - "markdown"
+
+features:
+  # Enable dynamic network simulation latency (in seconds)
+  simulated_latency:
+    enabled: true
+    list_delay: 0.8
+    detail_delay: 0.4
+  
+  # Enable search and filter indexes
+  enable_search: true
+  
+  # Enable code block copy buttons on front-end
+  code_copy_buttons: true
+
+export:
+  csv:
+    filename: "consolidated_changelog.csv"
+    include_headers: true
+    clean_markdown_styles: true
+
+metadata:
+  app_title: "Changelog Hub"
+  company: "Antigravity Hub"
+  default_status: "Latest"
